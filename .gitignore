@@ -1,0 +1,13 @@
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Dafny compiled outputs (we only track .dfy source files)
+*.cs
+*.js
+*.py
+*.java
+*.go
+*.dll
+*.exe
