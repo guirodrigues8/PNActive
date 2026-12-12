@@ -117,6 +117,15 @@ module StudyBlockLifecycle {
        (forall k :: k in log ==> k in log' && log'[k] == log[k]) &&
        |log'| == |log| + 1) // REQ BR-03, BR-04, UC-01 ext 4a
   {
+    var partial := lastActive - b.startTime;
+    if partial < minPartialTime || !userWantsSave {
+      b' := b.(lastActive := lastActive, duration := 0, state := Discarded);
+      log' := log;
+    } else {
+      var rec := StudyRecord(b.id, b.specialty, b.category, b.startTime, partial, false, 0);
+      b' := b.(lastActive := lastActive, duration := partial, state := Saved);
+      log' := log[b.id := rec];
+    }
   }
 
   method RetrySave(b: StudyBlock, log: map<int, StudyRecord>)
@@ -132,5 +141,13 @@ module StudyBlockLifecycle {
        (forall k :: k in log ==> k in log' && log'[k] == log[k]) &&
        |log'| == |log| + 1) // REQ BR-02
   {
+    if b.id in log {
+      b' := b.(state := Saved);
+      log' := log;
+    } else {
+      var rec := StudyRecord(b.id, b.specialty, b.category, b.startTime, b.duration, false, 0);
+      b' := b.(state := Saved);
+      log' := log[b.id := rec];
+    }
   }
 }
