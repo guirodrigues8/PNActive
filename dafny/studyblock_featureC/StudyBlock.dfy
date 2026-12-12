@@ -85,6 +85,8 @@ module StudyBlockLifecycle {
     ensures log'[blockId] == log[blockId].(hasQuestions := true, questionCount := count) // REQ BR-05
     ensures forall k :: k in log && k != blockId ==> k in log' && log'[k] == log[k]
   {
+    var updated := log[blockId].(hasQuestions := true, questionCount := count);
+    log' := log[blockId := updated];
   }
 
   // Uses lastActive - startTime, not now - startTime
