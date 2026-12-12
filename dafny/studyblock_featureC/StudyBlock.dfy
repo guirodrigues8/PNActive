@@ -50,6 +50,7 @@ module StudyBlockLifecycle {
     ensures b.startTime == startTime && b.lastActive == startTime // REQ BR-01
     ensures b.duration == 0 && b.state == Running
   {
+    b := StudyBlock(id, specialty, category, startTime, startTime, 0, Running);
   }
 
   method StopAndSave(b: StudyBlock, stopTime: int, log: map<int, StudyRecord>)
@@ -79,6 +80,51 @@ module StudyBlockLifecycle {
     ensures blockId in log'
     ensures log'[blockId] == log[blockId].(hasQuestions := true, questionCount := count) // REQ BR-05
     ensures forall k :: k in log && k != blockId ==> k in log' && log'[k] == log[k]
+  {
+  }
+
+  // Uses lastActive - startTime, not now - startTime
+  method Interrupt(
+    b: StudyBlock,
+    lastActive: int,
+    now: int,
+    minPartialTime: int,
+    userWantsSave: bool,
+    log: map<int, StudyRecord>
+  )
+    returns (b': StudyBlock, log': map<int, StudyRecord>)
+    requires ValidBlock(b) && ValidLog(log)
+    requires b.state == Running
+    requires b.startTime <= lastActive <= now // REQ BR-03
+    requires minPartialTime > 0 // REQ BR-04
+    requires b.id !in log // REQ BR-02
+    ensures ValidBlock(b') && ValidLog(log')
+    ensures (lastActive - b.startTime < minPartialTime) ==>
+      (b'.state == Discarded && log' == log) // REQ BR-04, UC-01 ext 4a
+    ensures (lastActive - b.startTime >= minPartialTime && !userWantsSave) ==>
+      (b'.state == Discarded && log' == log) // REQ UC-01 ext 4a
+    ensures (lastActive - b.startTime >= minPartialTime && userWantsSave) ==>
+      (b'.state == Saved &&
+       b'.duration == lastActive - b.startTime &&
+       b.id in log' &&
+       log'[b.id] == StudyRecord(b.id, b.specialty, b.category, b.startTime, lastActive - b.startTime, false, 0) &&
+       (forall k :: k in log ==> k in log' && log'[k] == log[k]) &&
+       |log'| == |log| + 1) // REQ BR-03, BR-04, UC-01 ext 4a
+  {
+  }
+
+  method RetrySave(b: StudyBlock, log: map<int, StudyRecord>)
+    returns (b': StudyBlock, log': map<int, StudyRecord>)
+    requires ValidBlock(b) && ValidLog(log)
+    requires b.state == Running || b.state == Saved
+    requires b.state == Saved ==> b.id in log
+    ensures ValidBlock(b') && ValidLog(log')
+    ensures b'.state == Saved && b.id in log'
+    ensures (b.id in log) ==> (log' == log && |log'| == |log|) // REQ BR-02, UC-01 ext 6a
+    ensures (b.id !in log) ==>
+      (log'[b.id] == StudyRecord(b.id, b.specialty, b.category, b.startTime, b.duration, false, 0) &&
+       (forall k :: k in log ==> k in log' && log'[k] == log[k]) &&
+       |log'| == |log| + 1) // REQ BR-02
   {
   }
 }
