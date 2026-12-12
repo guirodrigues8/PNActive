@@ -1,0 +1,54 @@
+% ===== Secção 5 - Feature B: rastreabilidade inversa (\input dentro da Secção 5) =====
+\subsection{Feature B: Rastreabilidade inversa}
+\label{sec:B-trace}
+
+Cada cláusula formal de \texttt{progress.dfy} é traduzida de volta para o requisito em
+linguagem natural que codifica. As linhas referem-se ao ficheiro entregue.
+
+% Exige \usepackage{xltabular} (tabela que pode partir entre páginas).
+{\footnotesize
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}p{0.07\linewidth}X>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{Cláusula Dafny} & \textbf{Linha} & \textbf{Requisito em linguagem natural} & \textbf{Origem} \\
+\midrule
+\endhead
+\texttt{requires ValidWeek(w)} & 106 &
+  A semana é um intervalo não vazio, dado pelos seus limites (segunda 00:00 inclusive até à
+  segunda seguinte 00:00 exclusive). & BR-09 \\
+\texttt{requires ValidGoals(goals)} & 107 &
+  Uma meta, quando existe, é sempre maior que zero. & US-14 \\
+\texttt{Counts}: \texttt{w.start <= b.start < w.end} & 60 &
+  Só contam os blocos que começam dentro da semana; um bloco que atravessa a meia-noite de
+  domingo conta na semana em que começa. & BR-09 \\
+\texttt{Counts}: \texttt{b.owner == candidate} & 60 &
+  O progresso é calculado só com os blocos do próprio candidato. & BR-12 \\
+\texttt{ensures r.time.achieved ==} \texttt{Achieved(\ldots, StudyTime)} & 108 &
+  O tempo estudado mostrado é a soma das durações dos blocos que contam na semana. &
+  UC-03 passo 2, BR-09, BR-12 \\
+\texttt{ensures r.questions.achieved ==} \texttt{Achieved(\ldots, Questions)} & 109 &
+  O número de perguntas mostrado é a soma das perguntas dos blocos que contam na semana. &
+  UC-03 passo 2, BR-09, BR-12 \\
+\texttt{ensures r.time.percentage.None?} \texttt{<==> goals.timeGoal.None?} & 110 &
+  Há percentagem de tempo se e só se o candidato definiu uma meta de tempo. & BR-11 \\
+\texttt{ensures r.questions.percentage} \texttt{.None? <==> \ldots} & 111 &
+  Há percentagem de perguntas se e só se existe meta de perguntas; pode existir só uma das
+  duas metas. & BR-11, UC-03 ext.\ 3b \\
+\texttt{ensures r.time ==} \texttt{ExpectedLine(\ldots)} e o mesmo para perguntas & 112--113 &
+  Sem meta, mostra-se só o volume; com meta, mostra-se também a percentagem
+  \(\lfloor \mathit{feito} \times 100 / \mathit{meta} \rfloor\), que pode passar de 100\,\%. &
+  BR-10, BR-11, UC-03 ext.\ 4a \\
+\texttt{Percentage}: \texttt{requires target > 0} & 85 &
+  Nunca se divide por uma meta nula. & US-14 \\
+\texttt{lemma} \texttt{BlockOutsideWeekIgnored} & 176 &
+  Um bloco registado fora da semana (por exemplo, na segunda seguinte às 00:00) nunca altera
+  o progresso da semana. & BR-09, cenário BDD ``bloco de domingo'' \\
+\texttt{lemma} \texttt{OtherCandidateIgnored}, \texttt{OnlyOwnDataMatters} & 185, 205 &
+  Os dados de outros candidatos nunca influenciam o que um candidato vê. & BR-12, garantia
+  mínima do UC-03 \\
+\texttt{lemma} \texttt{PercentageNotCapped} & 219 &
+  A percentagem é 100 ou mais exatamente quando a meta foi atingida, e não tem teto. & BR-10 \\
+\texttt{lemma} \texttt{AddingOwnBlock-} \texttt{NeverDecreases} & 236 &
+  Registar mais estudo nunca faz o progresso descer. & UC-03 (métrica objetiva) \\
+\bottomrule
+\end{xltabular}
+}
