@@ -67,6 +67,10 @@ module StudyBlockLifecycle {
     ensures forall k :: k in log ==> k in log' && log'[k] == log[k]
     ensures |log'| == |log| + 1
   {
+    var d := stopTime - b.startTime;
+    var rec := StudyRecord(b.id, b.specialty, b.category, b.startTime, d, false, 0);
+    b' := b.(duration := d, state := Saved);
+    log' := log[b.id := rec];
   }
 
   method AttachQuestions(blockId: int, count: int, log: map<int, StudyRecord>)
