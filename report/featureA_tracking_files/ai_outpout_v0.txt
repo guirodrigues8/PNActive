@@ -1,0 +1,38 @@
+ ~/tools/dafny/dafny/dafny verify report/featureA_tracking_files/ai_evidencie_v0.dfy 
+report/featureA_tracking_files/ai_evidencie_v0.dfy(119,34): Warning: deprecated style: a semi-colon is not needed here
+    |
+119 |   const REVIEW_DELAY: int := 86400;
+    |                                   ^
+
+report/featureA_tracking_files/ai_evidencie_v0.dfy(699,6): Error: assertion might not hold
+    |
+699 |       assert result == Ok(expectedId);
+    |       ^^^^^^
+
+report/featureA_tracking_files/ai_evidencie_v0.dfy(800,6): Error: assertion might not hold
+    |
+800 |       assert result ==
+    |       ^^^^^^
+
+report/featureA_tracking_files/ai_evidencie_v0.dfy(935,6): Error: assertion might not hold
+    |
+935 |       assert result ==
+    |       ^^^^^^
+
+report/featureA_tracking_files/ai_evidencie_v0.dfy(998,6): Error: assertion might not hold
+    |
+998 |       assert result ==
+    |       ^^^^^^
+
+report/featureA_tracking_files/ai_evidencie_v0.dfy(1053,6): Error: assertion might not hold
+     |
+1053 |       assert firstResult.Ok?;
+     |       ^^^^^^
+
+report/featureA_tracking_files/ai_evidencie_v0.dfy(1068,6): Error: assertion might not hold
+     |
+1068 |       assert secondResult.Ok?;
+     |       ^^^^^^
+
+
+Dafny program verifier finished with 14 verified, 6 errors
