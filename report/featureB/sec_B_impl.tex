@@ -1,0 +1,63 @@
+% ===== Secção 4 - Feature B: implementação (\input dentro da Secção 4) =====
+\subsection{Feature B: Implementação verificada}
+\label{sec:B-impl}
+
+A implementação percorre os blocos uma vez, com dois acumuladores. O invariante do ciclo
+diz que, depois de ver os \(i\) primeiros blocos, cada acumulador é igual à função de
+especificação aplicada a esse prefixo:
+
+\begin{lstlisting}[style=dafny]
+var timeAcc: nat := 0;
+var qAcc: nat := 0;
+var i := 0;
+while i < |blocks|
+  invariant 0 <= i <= |blocks|
+  invariant timeAcc == Achieved(blocks[..i], candidate, w, StudyTime)
+  invariant qAcc == Achieved(blocks[..i], candidate, w, Questions)
+{
+  assert blocks[..i + 1][..i] == blocks[..i];
+  var b := blocks[i];
+  if b.owner == candidate && w.start <= b.start && b.start < w.end {
+    timeAcc := timeAcc + b.duration;
+    qAcc := qAcc + b.questions;
+  }
+  i := i + 1;
+}
+\end{lstlisting}
+
+A função \texttt{Achieved} foi definida ``a partir do fim'' da sequência de propósito: assim
+o passo do ciclo (juntar o bloco \(i\) ao prefixo) corresponde exatamente a um passo da
+recursão, e o invariante verifica com uma única asserção auxiliar sobre prefixos.
+No fim do ciclo, \texttt{blocks[..|blocks|] == blocks} liga o invariante à pós-condição.
+A percentagem só é calculada quando a meta existe, com divisão inteira.
+
+\paragraph{Resultado da verificação.}
+Com Dafny~4.11.0, o comando \texttt{dafny verify dafny/progress\_featureB/Progress.dfy} termina com
+\textbf{16 verified, 0 errors}. O ficheiro não usa \texttt{assume}, \texttt{\{:axiom\}} nem
+\texttt{\{:verify false\}}.
+
+\paragraph{Testes de mutação.}
+Para confirmar que o contrato não é fraco, alterámos de propósito a implementação e
+verificámos que o Dafny rejeita cada versão errada. Se uma mutação verificasse, o contrato
+deixava passar esse erro.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.06\linewidth}p{0.5\linewidth}p{0.28\linewidth}}
+\hline
+\textbf{ID} & \textbf{Mutação} & \textbf{Resultado} \\
+\hline
+M1 & Intervalo fechado (\texttt{b.start <= w.end}) & Rejeitada (2 erros) \\
+M2 & Ignorar o dono do bloco (somar todos os candidatos) & Rejeitada (2 erros) \\
+M3 & Limitar a percentagem a 100 & Rejeitada (1 erro) \\
+M4 & Percentagem 0 em vez de nenhuma quando não há meta & Rejeitada (1 erro) \\
+M5 & Arredondar ao mais próximo em vez de para baixo & Rejeitada (1 erro) \\
+M6 & Somar perguntas no tempo & Rejeitada (1 erro) \\
+M7 & Saltar o primeiro bloco & Rejeitada (2 erros) \\
+M8 & Contar o bloco pela hora de fim e não de início & Rejeitada (1 erro) \\
+\hline
+\end{tabular}
+\end{center}
+
+As 8 mutações foram rejeitadas. As mutações M1, M2 e M8 correspondem a erros que um
+programador cometeria facilmente, e M3 a uma ``melhoria'' visual que violaria a BR-10.

@@ -1,0 +1,64 @@
+% ===== Role R2 (Closing): Secções 6 e 7 =====
+% O Hugo (R2) junta aqui os textos curtos das três features e escreve a parte comum.
+% Marcadores [A FAZER] = texto que falta receber dos donos das Features A e C.
+
+\section{Reflexão sobre a IA}
+\label{sec:ai}
+
+\subsection{Como usámos a IA}
+Usámos IA generativa em todas as features, sobretudo na implementação, que o enunciado
+permite delegar. Os contratos (pré e pós-condições e invariantes) foram sempre revistos por nós,
+porque é neles que está o valor da entrega. Cada elemento do grupo manteve um registo de
+cada interação desde o primeiro dia: o pedido, a proposta, o erro do verificador e a
+correção.
+
+\subsection{Uma sugestão que não verificou}
+% Feature B tem o exemplo principal; A e C podem acrescentar os seus.
+\paragraph{Feature B.}
+Num método que confirma o cenário BDD do ``bloco de domingo'' com quatro blocos, a IA
+propôs apenas \texttt{assert Achieved(blocks, 1, w, StudyTime) == 7200;}. O Dafny respondeu
+\emph{assertion might not hold}: a função \texttt{Achieved} é recursiva e o verificador só a
+desdobra um ou dois níveis, não ``corre'' a função como um programa. A correção foi
+acrescentar asserções intermédias com os prefixos da sequência
+(\texttt{[b1,b2,b3][..2] == [b1,b2]}) e o valor da soma para um, dois, três e quatro blocos.
+
+\paragraph{Feature A.} [A FAZER: texto do dono da Feature A]
+
+\paragraph{Feature C.} [A FAZER: texto do dono da Feature C]
+
+\subsection{Onde a IA ajudou e onde não percebeu}
+\begin{itemize}
+  \item \textbf{Ajudou:} estrutura dos módulos, invariantes de ciclos simples, lemas de
+        indução sobre sequências, e rapidez a experimentar alternativas.
+  \item \textbf{Não percebeu:} a diferença entre executar e provar (o exemplo acima), e as
+        ambiguidades do nosso domínio. Nunca levantou sozinha que a BR-09 e o glossário
+        definiam o fim da semana de forma diferente, nem a mudança da hora.
+  \item \textbf{Risco:} a IA tende a propor contratos fracos que verificam facilmente. Os
+        testes de mutação foram a nossa defesa contra isso.
+  \item [A FAZER: pontos das Features A e C]
+\end{itemize}
+
+\section{Conclusão}
+\label{sec:conclusion}
+
+\subsection{Como mudou a nossa compreensão do projeto}
+Escrever contratos obrigou-nos a ser precisos onde a Deliverable~2 era vaga.
+\paragraph{Feature B.}
+Formalizar o progresso semanal mostrou que ``a semana'' não estava bem definida: a BR-09 e o
+glossário diziam coisas diferentes, e nenhum documento falava da mudança da hora. Os testes de
+mutação mostraram também que um contrato só vale o que as suas pós-condições fixam.
+
+\paragraph{Feature A.} [A FAZER]
+
+\paragraph{Feature C.} [A FAZER]
+
+\subsection{Questões em aberto sobre métodos formais}
+\begin{itemize}
+  \item A prova só vale dentro das fronteiras do módulo. Na Feature B, os limites da semana
+        (calendário de Lisboa) são calculados fora e assumidos corretos.
+  \item O custo: provar propriedades simples sobre somas exigiu lemas auxiliares. Para quem não
+        conhece Dafny, a curva de aprendizagem é real.
+  \item Como verificar formalmente as ``sugestões verificáveis'' do Assistente, que ainda são
+        um \emph{spike}? Ainda não sabemos especificar o que é uma boa sugestão.
+  \item [A FAZER: questões das Features A e C]
+\end{itemize}

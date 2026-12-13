@@ -1,0 +1,20 @@
+% Estilo de listagens para Dafny. Pôr no preâmbulo do main.tex:
+%   \usepackage{listings} \usepackage{xcolor} \input{dafny-listings}
+\lstdefinelanguage{Dafny}{
+  morekeywords={module,datatype,type,function,predicate,ghost,method,lemma,
+    returns,requires,ensures,invariant,decreases,var,if,then,else,while,
+    match,case,assert,nat,int,seq,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]",
+}
+\lstdefinestyle{dafny}{
+  language=Dafny,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, breaklines=true, columns=fullflexible,
+  showstringspaces=false,
+  literate={≥}{{$\geq$}}1 {⇒}{{$\Rightarrow$}}1,
+}
